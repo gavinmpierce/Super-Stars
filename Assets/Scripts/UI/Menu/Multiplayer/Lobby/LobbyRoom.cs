@@ -53,8 +53,7 @@ public class LobbyRoom : MonoBehaviour
     private void StartGame()
     {
         if (!LobbyManager.Instance.IsLobbyHost) return;
-        // create a system to grab a random scene from a list of games
-        //NetworkManager.Singleton.SceneManager.LoadScene("InGameLobby", LoadSceneMode.Single);
+        GameManager.Instance.NextGame();
     }
 
     private async void Leave()
@@ -67,5 +66,10 @@ public class LobbyRoom : MonoBehaviour
         NetworkManager.Singleton.Shutdown();
         Destroy(services);
         SceneManager.LoadScene(menuScene);
+    }
+
+    public void OnPlayAgainPressed()
+    {
+        GameManager.Instance.ReturnToLobby();
     }
 }

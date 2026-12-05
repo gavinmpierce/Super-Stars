@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 using Unity.Netcode;
@@ -8,18 +9,21 @@ public class GameManager : MonoBehaviour
     public static GameManager Instance { get; private set; }
 
     [Header("Games")]
-    public string[] GameNames;
-    public List<string> GamesPlayed;
-    public List<string> GamesLeft;
+    [SerializeField] private string[] gameNames;
+    public IReadOnlyList<string> GamesPlayed => gamesPlayed;
+    public IReadOnlyList<string> GamesLeft => gamesLeft;
+    public bool HasGamesLeft => gamesLeft.Count > 0;
 
-    [Header("Players")]
-    public string[] Players;
-    
+    public event Action OnGamesChanged;
+
+    [SerializeField] private List<string> gamesPlayed = new();
+    [SerializeField] private List<string> gamesLeft = new();
+
     private SceneSwapper sceneSwapper;
     private RandomGame randomGame;
 
-    private string TallyScene = "tallyScene";
-    private string PodiumScene = "podiumScene";
+    [SerializeField] private string TallyScene = "tallyRoom";
+    [SerializeField] private string PodiumScene = "podiumRoom";
     private void Awake()
     {
         if (Instance != null && Instance != this)
@@ -33,45 +37,73 @@ public class GameManager : MonoBehaviour
 
         sceneSwapper = GetComponent<SceneSwapper>();
         randomGame = GetComponent<RandomGame>();
-        GamesPlayed = new List<string>();
-        GamesLeft = new List<string>(GameNames);
-        PopulatePlayers(Players);
+        
+        ResetGames();
     }
+
+    private static bool IsServer =>
+        NetworkManager.Singleton != null && NetworkManager.Singleton.IsServer;
 
     public void ReturnToTallyScreen()
     {
+       if (!IsServer) return;
        sceneSwapper.SwapScene(TallyScene);
     }
 
     public void TransportToPodiumScene()
     {
+        if (!IsServer) return;
         sceneSwapper.SwapScene(PodiumScene);
     }
+
+    public void NextGame()
+    {
+        if (!IsServer) return;
+
+        if (!HasGamesLeft)
+        {
+            TransportToPodiumScene();
+            return;
+        }
+
+        ChangeGames(randomGame.RandomSelection(gamesLeft));
+    }
+
     public void RandomGameSelection()
         {
-            string randomGameName = randomGame.RandomSelection(GamesLeft);
+            string randomGameName = randomGame.RandomSelection(gamesLeft);
             ChangeGames(randomGameName);
         }
     
     public void ChangeGames(string gameName)
     {
+        if (!IsServer) return;
+
+        if (!gamesLeft.Contains(gameName))
+        {
+            Debug.LogWarning($"GameManager: '{gameName}' is not in the remaining games.");
+            return;
+        }
+
+        gamesLeft.Remove(gameName);
+        gamesPlayed.Add(gameName);
+        OnGamesChanged?.Invoke();
+
         sceneSwapper.SwapScene(gameName);
-        GamesPlayed.Add(gameName);
-        GamesLeft.Remove(gameName);
     }
 
     public void ResetGames()
     {
-        GamesPlayed.Clear();
-        GamesLeft = new List<string>(GameNames);
+        gamesPlayed.Clear();
+        gamesLeft.Clear();
+        gamesLeft.AddRange(gameNames);
+        OnGamesChanged?.Invoke();
     }
 
-    private void PopulatePlayers(string[] players)
+    public void ReturnToLobby()
     {
-        players = new string[NetworkManager.Singleton.ConnectedClientsList.Count];
-        for (int i = 0; i < NetworkManager.Singleton.ConnectedClientsList.Count; i++)
-        {
-            players[i] = NetworkManager.Singleton.ConnectedClientsList[i].PlayerObject.name;
-        }
+        if (!IsServer) return;
+        ResetGames();
+        sceneSwapper.SwapScene("LobbyRoom");
     }
 }

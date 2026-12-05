@@ -4488,6 +4488,8 @@ GameObject:
   m_Component:
   - component: {fileID: 1992050402}
   - component: {fileID: 1992050401}
+  - component: {fileID: 1992050404}
+  - component: {fileID: 1992050403}
   m_Layer: 0
   m_Name: GameManager
   m_TagString: Untagged
@@ -4507,10 +4509,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a54386e0133148e4a8f90080ed51fae1, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GameManager
-  GameNames: []
-  GamesPlayed: []
-  GamesLeft: []
-  Players: []
+  gameNames:
+  - Jousting
+  - TestScene
+  - TestScene2
+  TallyScene: tallyRoom
+  PodiumScene: podiumRoom
 --- !u!4 &1992050402
 Transform:
   m_ObjectHideFlags: 0
@@ -4526,6 +4530,30 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1992050403
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1992050400}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fbb7405cafd00c7488632befda6131d8, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::RandomGame
+--- !u!114 &1992050404
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1992050400}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4e6169e08ef3c6e40a5f7520e303166f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SceneSwapper
 --- !u!1 &2093780197
 GameObject:
   m_ObjectHideFlags: 0

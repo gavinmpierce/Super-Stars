@@ -3,10 +3,9 @@ using UnityEngine;
 
 public class RandomGame : MonoBehaviour
 {
-    public string RandomSelection(List<string> listOfShit) 
-    { 
-        int index = Random.Range(0, listOfShit.Count);
-        string choice = listOfShit[index];
-        return choice;
+    public string RandomSelection(IReadOnlyList<string> options)
+    {
+        if (options == null || options.Count == 0) return null;
+        return options[Random.Range(0, options.Count)];
     }
 }
