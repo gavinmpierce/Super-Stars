@@ -4509,10 +4509,13 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a54386e0133148e4a8f90080ed51fae1, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GameManager
+  gamesPlayed: []
+  gamesLeft: []
   gameNames:
   - Jousting
   - TestScene
   - TestScene2
+  - TestScene3
   TallyScene: tallyRoom
   PodiumScene: podiumRoom
 --- !u!4 &1992050402

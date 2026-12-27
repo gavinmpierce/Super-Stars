@@ -9,7 +9,7 @@ public class GameManager : MonoBehaviour
     public static GameManager Instance { get; private set; }
 
     [Header("Games")]
-    [SerializeField] private string[] gameNames;
+    public IReadOnlyList<string> AllGames => gameNames;
     public IReadOnlyList<string> GamesPlayed => gamesPlayed;
     public IReadOnlyList<string> GamesLeft => gamesLeft;
     public bool HasGamesLeft => gamesLeft.Count > 0;
@@ -18,6 +18,7 @@ public class GameManager : MonoBehaviour
 
     [SerializeField] private List<string> gamesPlayed = new();
     [SerializeField] private List<string> gamesLeft = new();
+    [SerializeField] private List<string> gameNames = new();
 
     private SceneSwapper sceneSwapper;
     private RandomGame randomGame;
